@@ -1,92 +1,133 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-
-
-// Extract username from URL query parameters
-const params = new URLSearchParams(window.location.search);
-const username = params.get("username");
-
-const formattedName = username
-  ? username.charAt(0).toUpperCase() + username.slice(1)
-  : "User";
+import axios from "axios";
 
 const Menu = () => {
-  const navigate = useNavigate();    // Used for programmatic navigation
-  const location = useLocation();     // Used for programmatic navigation
 
-  // State to track which menu is active
-  const [selectedMenu, setSelectedMenu] = useState(0);
+  const navigate = useNavigate();
+  const location = useLocation();
 
-  // State to toggle profile dropdown visibility
-  const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
+  // User state
+  const [username, setUsername] = useState("");
 
-  // Handle menu click and update active menu
-  const handleMenuClick = (index) => {
-    setSelectedMenu(index);
-  };
+  // Profile dropdown state
+  const [isProfileDropdownOpen, setIsProfileDropdownOpen] =
+    useState(false);
 
+  // Fetch authenticated user from backend
+  useEffect(() => {
 
-  // Toggle profile dropdown open/close
+    const fetchUser = async () => {
+      try {
+        const res = await axios.get(
+          "http://localhost:4000/api/auth/profile",
+          { withCredentials: true }
+        );
+
+        setUsername(res.data.user.username);
+
+      } catch (error) {
+        console.log("Error fetching user:", error);
+      }
+    };
+
+    fetchUser();
+
+  }, []);
+
+  // Format username
+  const formattedName = username
+    ? username.charAt(0).toUpperCase() + username.slice(1)
+    : "User";
+
+  // Toggle profile dropdown
   const handleProfileClick = () => {
-    setIsProfileDropdownOpen(!isProfileDropdownOpen);
+    setIsProfileDropdownOpen((prev) => !prev);
   };
 
-  // CSS classes for menu styling
+  // Logout functionality
+  const handleLogout = async () => {
+    try {
+      await axios.post(
+        "http://localhost:4000/api/auth/logout",
+        {},
+        { withCredentials: true }
+      );
+
+      localStorage.removeItem("token");
+      localStorage.removeItem("username");
+      localStorage.removeItem("email");
+
+      window.location.replace("http://localhost:3000/login");
+
+    } catch (error) {
+      console.log("Logout error:", error);
+      alert("Logout failed. Please try again.");
+    }
+  };
+
+  // CSS classes for active menu
   const menuClass = "menu";
   const activeMenuClass = "menu selected";
 
   return (
     <div className="menu-container">
 
-        {/* Logo Section */}
-      <img src="kite_logo.png" style={{ width: "50px" }} alt="logo" />
+      {/* Logo Section */}
+      <img
+        src="kite_logo.png"
+        style={{ width: "50px" }}
+        alt="logo"
+      />
 
       <div className="menus">
         <ul>
 
           {/* Dashboard Navigation */}
           <li>
-            <Link to="/" onClick={() => handleMenuClick(0)}>
-              <p className={selectedMenu === 0 ? activeMenuClass : menuClass}>
+            <Link to="/">
+              <p className={location.pathname === "/"
+                ? activeMenuClass : menuClass}>
                 Dashboard
               </p>
             </Link>
           </li>
 
-
-           {/* Orders Navigation */}
+          {/* Orders Navigation */}
           <li>
-            <Link to="/orders" onClick={() => handleMenuClick(1)}>
-              <p className={selectedMenu === 1 ? activeMenuClass : menuClass}>
+            <Link to="/orders">
+              <p className={location.pathname === "/orders"
+                ? activeMenuClass : menuClass}>
                 Orders
               </p>
             </Link>
           </li>
 
-
           {/* Holdings Navigation */}
           <li>
-            <Link to="/holdings" onClick={() => handleMenuClick(2)}>
-              <p className={selectedMenu === 2 ? activeMenuClass : menuClass}>
+            <Link to="/holdings">
+              <p className={location.pathname === "/holdings"
+                ? activeMenuClass : menuClass}>
                 Holdings
               </p>
             </Link>
           </li>
-           
-           {/* Position Navigation */}
+
+          {/* Positions Navigation */}
           <li>
-            <Link to="/positions" onClick={() => handleMenuClick(3)}>
-              <p className={selectedMenu === 3 ? activeMenuClass : menuClass}>
+            <Link to="/positions">
+              <p className={location.pathname === "/positions"
+                ? activeMenuClass : menuClass}>
                 Positions
               </p>
             </Link>
           </li>
 
-
-         {/* Funds Navigation */}
+          {/* Funds Navigation */}
           <li>
-            <Link to="/funds" onClick={() => handleMenuClick(4)}>
-              <p className={selectedMenu === 4 ? activeMenuClass : menuClass}>
+            <Link to="/funds">
+              <p className={location.pathname === "/funds"
+                ? activeMenuClass : menuClass}>
                 Funds
               </p>
             </Link>
@@ -96,54 +137,46 @@ const Menu = () => {
 
         <hr />
 
-        {/* Profile Section*/}
+        {/* Profile Section */}
         <div
           className="profile"
           onClick={handleProfileClick}
           style={{ position: "relative", cursor: "pointer" }}
         >
 
-          {/* User Avatar (first letter of username) */}
+          {/* User Avatar */}
           <div className="avatar">
             {username ? username.charAt(0).toUpperCase() : "U"}
           </div>
-          
-          {/* Username display */}
+
+          {/* Username */}
           <p className="username">{formattedName}</p>
 
-          {/*  DROPDOWN */}
-
+          {/* Profile Dropdown */}
           {isProfileDropdownOpen && (
-            <div className="profile-dropdown">
+            <div
+              className="profile-dropdown"
+              onClick={(e) => e.stopPropagation()}
+            >
 
-               {/* Navigate to Profile Page */}
+              {/* Profile Navigation */}
               <p
                 onClick={() => {
-                   // Get email from localStorage
-                   const email = localStorage.getItem("email"); 
-
-
-                   // Navigate to profile page with query params 
-                  navigate(`/profile?username=${username}&email=${email}`);
+                  navigate("/profile");
+                  setIsProfileDropdownOpen(false);
                 }}
               >
                 Profile
               </p>
 
-            {/* Logout functionality */}
-              <p
-                onClick={() => {
-                  // Remove token from localStorage (logout user)
-                  localStorage.removeItem("token");
-                  
-                  // Redirect to login page
-                  window.location.href = "http://localhost:3000/login";
-                }}
-              >
+              {/* Logout */}
+              <p onClick={handleLogout}>
                 Logout
               </p>
+
             </div>
           )}
+
         </div>
       </div>
     </div>

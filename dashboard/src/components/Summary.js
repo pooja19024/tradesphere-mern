@@ -1,19 +1,40 @@
-import React from "react";
-
+import React, { useState, useEffect } from "react";
+import axios from "axios";
 
 const Summary = () => {
-const params = new URLSearchParams(window.location.search);
-const username = params.get("username");
 
+  // State to store username
+  const [username, setUsername] = useState("");
+
+  // Fetch authenticated user details
+  useEffect(() => {
+
+    const fetchUser = async () => {
+      try {
+        const res = await axios.get(
+          "http://localhost:4000/api/auth/profile",
+          { withCredentials: true }
+        );
+
+        setUsername(res.data.user.username);
+
+      } catch (error) {
+        console.error("Failed to fetch user:", error);
+      }
+    };
+
+    fetchUser();
+
+  }, []);
 
   return (
     <>
       <div className="username">
-      <h6>
-        Hi, {username 
-          ? username.charAt(0).toUpperCase() + username.slice(1) 
-          : "User"}!
-      </h6>
+        <h6>
+          Hi, {username
+            ? username.charAt(0).toUpperCase() + username.slice(1)
+            : "User"}!
+        </h6>
 
         <hr className="divider" />
       </div>

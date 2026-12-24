@@ -2,21 +2,20 @@ import React, { useState } from "react";
 import axios from "axios";
 import "./Login.css";
 
-
-// Login Component (Authentication)
+// Login Component
 const Login = () => {
 
-  //  Form State (email & password)
+  // Form State
   const [formData, setFormData] = useState({
     email: "",
     password: "",
   });
 
-  //  Message State (success/error)
+  // Message State
   const [message, setMessage] = useState("");
   const [isError, setIsError] = useState(false);
 
-  //  Handle Input Change
+  // Handle Input Change
   const handleChange = (e) => {
     setFormData((prev) => ({
       ...prev,
@@ -24,42 +23,35 @@ const Login = () => {
     }));
   };
 
-  //  Handle Form Submit (Login API Call)
+  // Handle Form Submit
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     try {
-      //  API Call to backend
-      const res = await axios.post(
+
+      // Login API Call with HttpOnly Cookie
+      await axios.post(
         "http://localhost:4000/api/auth/login",
         formData,
         { withCredentials: true }
       );
 
-      console.log(res.data);
-
-      //  Store user data in localStorage
-      localStorage.setItem("token", res.data.token);
-      localStorage.setItem("username", res.data.user.username);
-      localStorage.setItem("email", res.data.user.email);
-
-      console.log("EMAIL SAVED:", res.data.user.email);
-
-      //  Success Message
+      // Success Message
       setMessage("Login Successful");
       setIsError(false);
 
-      //  Redirect to dashboard
+      // Redirect to Dashboard
       setTimeout(() => {
-        window.location.href = `http://localhost:3000?username=${res.data.user.username}&email=${res.data.user.email}`;
-      }, 1500);
+        window.location.href = "http://localhost:3001/";
+      }, 1000);
 
     } catch (err) {
 
-      //  Error Handling
+      // Error Handling
       setMessage(
-        err.response?.data?.message || "Invalid email or password"
+        err.response?.data?.message || "Login failed"
       );
+
       setIsError(true);
     }
   };
@@ -67,17 +59,18 @@ const Login = () => {
   return (
     <div className="login-container">
 
-      {/*  Login Box */}
       <div className="login-box">
 
-        {/*  Heading */}
+        {/* Heading */}
         <h2>Welcome Back</h2>
-        <p className="sub-text">Login to continue trading</p>
+        <p className="sub-text">
+          Login to continue trading
+        </p>
 
-        {/*  Login Form */}
+        {/* Login Form */}
         <form onSubmit={handleSubmit}>
 
-          {/*  Email Input */}
+          {/* Email Input */}
           <input
             type="email"
             name="email"
@@ -86,7 +79,7 @@ const Login = () => {
             required
           />
 
-          {/*  Password Input */}
+          {/* Password Input */}
           <input
             type="password"
             name="password"
@@ -95,10 +88,10 @@ const Login = () => {
             required
           />
 
-          {/*  Submit Button */}
+          {/* Submit Button */}
           <button type="submit">Login</button>
 
-          {/*  Message Display */}
+          {/* Message Display */}
           {message && (
             <p className={isError ? "error-msg" : "success-msg"}>
               {message}
@@ -107,7 +100,7 @@ const Login = () => {
 
         </form>
 
-        {/*  Redirect to Signup */}
+        {/* Redirect to Signup */}
         <p className="signup-text">
           Don’t have an account?{" "}
           <span onClick={() => (window.location.href = "/signup")}>

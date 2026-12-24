@@ -9,7 +9,7 @@ module.exports.Signup = async (req, res) => {
   try {
     let { email, password, username } = req.body;
 
-     // Normalize and clean user input
+    // Normalize and clean user input
     email = email.trim().toLowerCase();
     password = password.trim();
 
@@ -31,7 +31,7 @@ module.exports.Signup = async (req, res) => {
       password: hashedPassword,
     });
 
-     // Send success response (never send password back)
+    // Send success response (never send password back)
     return res.status(201).json({
       message: "Signup successful",
       success: true,
@@ -40,9 +40,10 @@ module.exports.Signup = async (req, res) => {
   } catch (error) {
     console.log(error);
 
-   // Handle server error
-    res.status(500).json({ 
-      message: "Server error" });
+    // Handle server error
+    res.status(500).json({
+      message: "Server error"
+    });
   }
 };
 
@@ -61,23 +62,29 @@ module.exports.Login = async (req, res) => {
 
     if (!user) {
       // Avoid telling whether email or password is wrong (security)
-      return res.status(400).json({ 
-        message: "Invalid email or password" 
+      return res.status(400).json({
+        message: "Invalid email or password"
       });
     }
 
-     // Compare entered password with hashed password
+    // Compare entered password with hashed password
     const isMatch = await bcrypt.compare(password, user.password);
 
     if (!isMatch) {
-      return res.status(400).json({ 
-        message: "Invalid email or password" 
+      return res.status(400).json({
+        message: "Invalid email or password"
       });
     }
-    
+
     // Generate token AFTER password verification
     const token = createSecretToken(user._id);
-
+    // Store JWT in HttpOnly cookie
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: false,
+      sameSite: "lax",
+      maxAge: 3 * 24 * 60 * 60 * 1000,
+    });
 
     // Send response with token and user data
     return res.status(200).json({
@@ -86,14 +93,30 @@ module.exports.Login = async (req, res) => {
       user: {
         username: user.username,
         email: user.email,
-  },
+      },
     });
 
   } catch (error) {
     console.log("Login Error:", error);
 
-    res.status(500).json({ 
+    res.status(500).json({
       message: "Server error",
     });
   }
+};
+
+// LOGOUT
+module.exports.Logout = (req, res) => {
+
+  // Clear JWT authentication cookie
+  res.clearCookie("token", {
+    httpOnly: true,
+    secure: false,
+    sameSite: "lax",
+  });
+
+  return res.status(200).json({
+    message: "Logout successful",
+    success: true,
+  });
 };
