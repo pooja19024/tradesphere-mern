@@ -74,4 +74,11 @@ a:hover {
   background-color: #f0672d;
   color: white;
 }
+.navbar-nav .nav-link.active {
+  color: #ff5722 !important;
+  font-weight: 500;
+}
 
+.navbar-nav .nav-link:hover {
+  color: #ff5722;
+}

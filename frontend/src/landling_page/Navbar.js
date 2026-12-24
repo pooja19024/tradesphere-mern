@@ -1,5 +1,5 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 
 function Navbar() {
   return (
@@ -8,19 +8,25 @@ function Navbar() {
       style={{ backgroundColor: "#FFF" }}
     >
       <div className="container p-2">
+
+        {/* TradeSphere Logo */}
         <Link className="navbar-brand" to="/">
           <img
-            src="media/TradeSphereLogo.png"
+            src="/media/TradeSphereLogo.png"
             style={{ width: "65%" }}
-            alt="Logo"
+            alt="TradeSphere Logo"
           />
         </Link>
 
+        {/* Mobile Navbar Toggle */}
         <button
           className="navbar-toggler"
           type="button"
           data-bs-toggle="collapse"
           data-bs-target="#navbarSupportedContent"
+          aria-controls="navbarSupportedContent"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
         >
           <span className="navbar-toggler-icon"></span>
         </button>
@@ -30,38 +36,56 @@ function Navbar() {
           id="navbarSupportedContent"
         >
           <ul className="navbar-nav mb-lg-0">
-            {/* Signup ALWAYS visible */}
+
+            {/* Home */}
             <li className="nav-item">
-              <Link className="nav-link" to="/signup">
-                Signup
-              </Link>
+              <NavLink className="nav-link" to="/" end>
+                Home
+              </NavLink>
             </li>
 
+            {/* About */}
             <li className="nav-item">
-              <Link className="nav-link" to="/about">
+              <NavLink className="nav-link" to="/about">
                 About
-              </Link>
+              </NavLink>
             </li>
 
+            {/* Product */}
             <li className="nav-item">
-              <Link className="nav-link" to="/products">
+              <NavLink className="nav-link" to="/products">
                 Product
-              </Link>
+              </NavLink>
             </li>
 
+            {/* Pricing */}
             <li className="nav-item">
-              <Link className="nav-link" to="/pricing">
+              <NavLink className="nav-link" to="/pricing">
                 Pricing
-              </Link>
+              </NavLink>
             </li>
 
+            {/* Support */}
             <li className="nav-item">
-              <Link className="nav-link" to="/support">
+              <NavLink className="nav-link" to="/support">
                 Support
-              </Link>
+              </NavLink>
             </li>
 
-        
+            {/* Signup */}
+            <li className="nav-item">
+              <NavLink className="nav-link" to="/signup">
+                Signup
+              </NavLink>
+            </li>
+
+            {/* Login */}
+            <li className="nav-item">
+              <NavLink className="nav-link" to="/login">
+                Login
+              </NavLink>
+            </li>
+
           </ul>
         </div>
       </div>
