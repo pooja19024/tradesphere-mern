@@ -2,10 +2,13 @@ const jwt = require("jsonwebtoken");
 
 module.exports.verifyToken = (req, res, next) => {
 
-  // Get token from cookies
-  const token = req.cookies.token;
+  const authHeader = req.headers.authorization;
 
-  // Check if token exists
+  const token =
+    (authHeader?.startsWith("Bearer ")
+      ? authHeader.split(" ")[1]
+      : null) || req.cookies?.token;
+
   if (!token) {
     return res.status(401).json({
       message: "Unauthorized access",
@@ -13,14 +16,11 @@ module.exports.verifyToken = (req, res, next) => {
   }
 
   try {
-
-    // Verify JWT token
     const decoded = jwt.verify(
       token,
       process.env.TOKEN_KEY
     );
 
-    // Store authenticated user ID
     req.userId = decoded.id;
 
     next();

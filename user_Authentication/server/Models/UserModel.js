@@ -7,23 +7,30 @@ const userSchema = new mongoose.Schema({
     type: String,
     required: [true, "Your email address is required"],
     unique: true,
-    lowercase: true, // ensures stored email is always lowercase
+    lowercase: true,
+    trim: true,
+    match: [
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+      "Please enter a valid email address",
+    ],
   },
 
   username: {
     type: String,
     required: [true, "Your username is required"],
+    trim: true,
   },
 
   password: {
     type: String,
     required: [true, "Your password is required"],
   },
-  
+
   createdAt: {
     type: Date,
-    default:  Date.now,
+    default: Date.now,
   },
+
 });
 
 module.exports = mongoose.model("User", userSchema);

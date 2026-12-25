@@ -1,32 +1,48 @@
 import React, { useEffect, useState } from "react";
+import axios from "axios";
 
 const ProtectedRoute = ({ children }) => {
 
   const [loading, setLoading] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [error, setError] = useState("");
 
+  // Verify authenticated user
   useEffect(() => {
 
     const verifyUser = async () => {
       try {
-        const response = await fetch(
-          "http://localhost:4000/api/auth/profile",
-          {
-            credentials: "include",
-          }
+
+        const response = await axios.get(
+          "/api/auth/profile",
+          { withCredentials: true }
         );
 
-        const data = await response.json();
+        if (response.data.success && response.data.user) {
 
-        if (response.ok && data.success) {
           setIsAuthenticated(true);
+
         } else {
-          window.location.replace("http://localhost:3000/login");
+
+          setError("Unable to verify authentication");
+
         }
 
-      } catch (error) {
-        console.error("Authentication error:", error);
-        window.location.replace("http://localhost:3000/login");
+      } catch (err) {
+
+        if (err.response?.status === 401) {
+
+          window.location.replace(
+            "http://localhost:3000/login"
+          );
+
+        } else {
+
+          setError(
+            "Unable to connect to the authentication server"
+          );
+
+        }
 
       } finally {
         setLoading(false);
@@ -37,10 +53,17 @@ const ProtectedRoute = ({ children }) => {
 
   }, []);
 
+  // Loading state
   if (loading) {
     return <h3>Verifying authentication...</h3>;
   }
 
+  // Error state
+  if (error) {
+    return <p className="loss">{error}</p>;
+  }
+
+  // Render protected content
   return isAuthenticated ? children : null;
 };
 

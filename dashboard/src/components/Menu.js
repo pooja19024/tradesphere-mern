@@ -7,27 +7,44 @@ const Menu = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // User state
+  // State management
   const [username, setUsername] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [error, setError] = useState("");
 
-  // Profile dropdown state
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] =
     useState(false);
 
-  // Fetch authenticated user from backend
+  // Fetch authenticated user
   useEffect(() => {
 
     const fetchUser = async () => {
       try {
-        const res = await axios.get(
-          "http://localhost:4000/api/auth/profile",
+
+        const response = await axios.get(
+          "/api/auth/profile",
           { withCredentials: true }
         );
 
-        setUsername(res.data.user.username);
+        setUsername(response.data.user?.username || "");
 
       } catch (error) {
-        console.log("Error fetching user:", error);
+
+        if (error.response?.status === 401) {
+
+          window.location.replace(
+            "http://localhost:3000/login"
+          );
+
+        } else {
+
+          setError("Unable to fetch profile");
+
+        }
+
+      } finally {
+        setLoading(false);
       }
     };
 
@@ -36,9 +53,11 @@ const Menu = () => {
   }, []);
 
   // Format username
-  const formattedName = username
-    ? username.charAt(0).toUpperCase() + username.slice(1)
-    : "User";
+  const formattedName = loading
+    ? "Loading..."
+    : username
+      ? username.charAt(0).toUpperCase() + username.slice(1)
+      : "User";
 
   // Toggle profile dropdown
   const handleProfileClick = () => {
@@ -47,91 +66,84 @@ const Menu = () => {
 
   // Logout functionality
   const handleLogout = async () => {
+
+    if (loggingOut) return;
+
+    setLoggingOut(true);
+    setError("");
+
     try {
+
       await axios.post(
-        "http://localhost:4000/api/auth/logout",
+        "/api/auth/logout",
         {},
         { withCredentials: true }
       );
 
+      // Remove old authentication data
       localStorage.removeItem("token");
       localStorage.removeItem("username");
       localStorage.removeItem("email");
 
-      window.location.replace("http://localhost:3000/login");
+      // Redirect to login page
+      window.location.replace(
+        "http://localhost:3000/login"
+      );
 
     } catch (error) {
-      console.log("Logout error:", error);
-      alert("Logout failed. Please try again.");
+
+      setError("Logout failed. Please try again.");
+
+    } finally {
+      setLoggingOut(false);
     }
   };
 
-  // CSS classes for active menu
-  const menuClass = "menu";
-  const activeMenuClass = "menu selected";
+  // Navigation menu
+  const menuItems = [
+    { name: "Dashboard", path: "/" },
+    { name: "Orders", path: "/orders" },
+    { name: "Holdings", path: "/holdings" },
+    { name: "Positions", path: "/positions" },
+    { name: "Funds", path: "/funds" },
+  ];
 
   return (
+
     <div className="menu-container">
 
       {/* Logo Section */}
       <img
-        src="kite_logo.png"
+        src="/kite_logo.png"
         style={{ width: "50px" }}
-        alt="logo"
+        alt="TradeSphere logo"
       />
 
       <div className="menus">
+
         <ul>
 
-          {/* Dashboard Navigation */}
-          <li>
-            <Link to="/">
-              <p className={location.pathname === "/"
-                ? activeMenuClass : menuClass}>
-                Dashboard
-              </p>
-            </Link>
-          </li>
+          {menuItems.map((item) => (
 
-          {/* Orders Navigation */}
-          <li>
-            <Link to="/orders">
-              <p className={location.pathname === "/orders"
-                ? activeMenuClass : menuClass}>
-                Orders
-              </p>
-            </Link>
-          </li>
+            <li key={item.path}>
 
-          {/* Holdings Navigation */}
-          <li>
-            <Link to="/holdings">
-              <p className={location.pathname === "/holdings"
-                ? activeMenuClass : menuClass}>
-                Holdings
-              </p>
-            </Link>
-          </li>
+              <Link to={item.path}>
 
-          {/* Positions Navigation */}
-          <li>
-            <Link to="/positions">
-              <p className={location.pathname === "/positions"
-                ? activeMenuClass : menuClass}>
-                Positions
-              </p>
-            </Link>
-          </li>
+                <p
+                  className={
+                    location.pathname === item.path
+                      ? "menu selected"
+                      : "menu"
+                  }
+                >
+                  {item.name}
+                </p>
 
-          {/* Funds Navigation */}
-          <li>
-            <Link to="/funds">
-              <p className={location.pathname === "/funds"
-                ? activeMenuClass : menuClass}>
-                Funds
-              </p>
-            </Link>
-          </li>
+              </Link>
+
+            </li>
+
+          ))}
 
         </ul>
 
@@ -141,25 +153,32 @@ const Menu = () => {
         <div
           className="profile"
           onClick={handleProfileClick}
-          style={{ position: "relative", cursor: "pointer" }}
+          style={{
+            position: "relative",
+            cursor: "pointer",
+          }}
         >
 
           {/* User Avatar */}
           <div className="avatar">
-            {username ? username.charAt(0).toUpperCase() : "U"}
+            {username
+              ? username.charAt(0).toUpperCase()
+              : "U"}
           </div>
 
           {/* Username */}
-          <p className="username">{formattedName}</p>
+          <p className="username">
+            {formattedName}
+          </p>
 
           {/* Profile Dropdown */}
           {isProfileDropdownOpen && (
+
             <div
               className="profile-dropdown"
               onClick={(e) => e.stopPropagation()}
             >
 
-              {/* Profile Navigation */}
               <p
                 onClick={() => {
                   navigate("/profile");
@@ -169,16 +188,29 @@ const Menu = () => {
                 Profile
               </p>
 
-              {/* Logout */}
-              <p onClick={handleLogout}>
-                Logout
-              </p>
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={loggingOut}
+              >
+                {loggingOut
+                  ? "Logging out..."
+                  : "Logout"}
+              </button>
 
             </div>
+
           )}
 
         </div>
+
+        {/* Error Message */}
+        {error && (
+          <p className="loss">{error}</p>
+        )}
+
       </div>
+
     </div>
   );
 };

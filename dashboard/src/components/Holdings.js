@@ -1,103 +1,204 @@
 import React, { useState, useEffect } from "react";
-import axios, { all } from "axios";         
+import axios from "axios";
 import { VerticalGraph } from "./VerticalGraph";
 
-
 const Holdings = () => {
-  // State to store data from backend
-   const [allHoldings, setAllHoldings] = useState([]);
 
+  const [allHoldings, setAllHoldings] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-   // Fetch data when component loads
-    useEffect(() => {
-     axios.get("http://localhost:3002/allHoldings")
-     .then((res) => {
-         setAllHoldings(res.data);
-     });
-   }, []);
+  // Fetch user-specific holdings
+  useEffect(() => {
 
-  // Prepare chart labels
-  const labels = allHoldings.map((subArray) => subArray["name"]);
+    const fetchHoldings = async () => {
+      try {
+
+        const response = await axios.get(
+          "/allHoldings",
+          { withCredentials: true }
+        );
+
+        setAllHoldings(response.data);
+
+      } catch (err) {
+
+        setError(
+          err.response?.data?.message ||
+          "Unable to fetch holdings"
+        );
+
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchHoldings();
+
+  }, []);
+
+  // Calculate total investment
+  const totalInvestment = allHoldings.reduce(
+    (total, stock) => total + stock.avg * stock.qty,
+    0
+  );
+
+  // Calculate current value
+  const currentValue = allHoldings.reduce(
+    (total, stock) => total + stock.price * stock.qty,
+    0
+  );
+
+  // Calculate profit and loss
+  const profitLoss = currentValue - totalInvestment;
+
+  const profitPercentage =
+    totalInvestment > 0
+      ? (profitLoss / totalInvestment) * 100
+      : 0;
+
+  // Format amount
+  const formatAmount = (amount) =>
+    amount.toLocaleString("en-IN", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
 
   // Prepare chart data
   const data = {
-     labels,
-     datasets: [
-       {
-       label: "Stock Price",
-       data: allHoldings.map((stock) => stock.price),
-       backgroundColor: "rgba(255, 99, 132, 0.5)",
-       },
-     ],
-   };
+    labels: allHoldings.map((stock) => stock.name),
 
+    datasets: [
+      {
+        label: "Stock Price",
+        data: allHoldings.map((stock) => stock.price),
+        backgroundColor: "rgba(255, 99, 132, 0.5)",
+      },
+    ],
+  };
+
+  // Loading state
+  if (loading) {
+    return <p>Loading holdings...</p>;
+  }
+
+  // Error state
+  if (error) {
+    return <p className="loss">{error}</p>;
+  }
 
   return (
     <>
-      <h3 className="title">Holdings ({allHoldings.length})</h3>
+      <h3 className="title">
+        Holdings ({allHoldings.length})
+      </h3>
 
-       <div className="order-table">
+      <div className="order-table">
 
-        {/* Table rendering */}
         <table>
-           <tr>
-            <th>Instrument</th>
-             <th>Qty.</th>
-             <th>Avg. cost</th>
-             <th>LTP</th>
-             <th>Cur. val</th>
-             <th>P&L</th>
-             <th>Net chg.</th>
-             <th>Day chg.</th>
-           </tr>
 
-           {allHoldings.map((stock, index) => {
-            const curValue = stock.price * stock.qty;
-            const isProfit = curValue - stock.avg * stock.qty >= 0.0;
-            const profClass = isProfit ? "profit" : "loss";
-            const dayClass = stock.isLoss ? "loss" : "profit";
+          <thead>
+            <tr>
+              <th>Instrument</th>
+              <th>Qty.</th>
+              <th>Avg. cost</th>
+              <th>LTP</th>
+              <th>Cur. val</th>
+              <th>P&L</th>
+              <th>Net chg.</th>
+              <th>Day chg.</th>
+            </tr>
+          </thead>
 
-            return (
-               <tr key={index} >
-                <td>{stock.name}</td>
-                <td>{stock.qty}</td>
-                 <td>{stock.avg.toFixed(2)}</td>
-                 <td>{stock.price.toFixed(2)}</td>
-                 <td>{curValue.toFixed(2)}</td>
-                <td className={profClass}>
-                  {(curValue - stock.avg * stock.qty).toFixed(2)}
+          <tbody>
+
+            {allHoldings.length === 0 && (
+              <tr>
+                <td colSpan={8}>
+                  No holdings available
                 </td>
-                <td className={profClass}>{stock.net}</td>
-                 <td className={dayClass}>{stock.day}</td>
-               </tr>
-             );
-           })}
-         </table>
-       </div>
+              </tr>
+            )}
 
-        <div className="row">
-         <div className="col">
-          <h5>
-             29,875.<span>55</span>{" "}
-           </h5>
-           <p>Total investment</p>
+            {allHoldings.map((stock) => {
+
+              const curValue = stock.price * stock.qty;
+
+              const stockProfit =
+                curValue - stock.avg * stock.qty;
+
+              const profClass =
+                stockProfit >= 0 ? "profit" : "loss";
+
+              const dayClass =
+                parseFloat(stock.day) < 0
+                  ? "loss"
+                  : "profit";
+
+              return (
+                <tr key={stock._id}>
+
+                  <td>{stock.name}</td>
+                  <td>{stock.qty}</td>
+                  <td>{formatAmount(stock.avg)}</td>
+                  <td>{formatAmount(stock.price)}</td>
+                  <td>{formatAmount(curValue)}</td>
+
+                  <td className={profClass}>
+                    {formatAmount(stockProfit)}
+                  </td>
+
+                  <td className={profClass}>
+                    {stock.net}
+                  </td>
+
+                  <td className={dayClass}>
+                    {stock.day}
+                  </td>
+
+                </tr>
+              );
+            })}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      {/* Dynamic portfolio summary */}
+
+      <div className="row">
+
+        <div className="col">
+          <h5>{formatAmount(totalInvestment)}</h5>
+          <p>Total investment</p>
         </div>
-         <div className="col">
-           <h5>
-             31,428.<span>95</span>{" "}
-           </h5>
-           <p>Current value</p>
-         </div>
-         <div className="col">
-           <h5>1,553.40 (+5.20%)</h5>
-           <p>P&L</p>
-         </div>
-       </div>
 
-       {/* Chart visualization */}
-      <VerticalGraph data={data} />
-     </>
-   );
- };
+        <div className="col">
+          <h5>{formatAmount(currentValue)}</h5>
+          <p>Current value</p>
+        </div>
 
- export default Holdings;
+        <div className="col">
+          <h5 className={profitLoss >= 0 ? "profit" : "loss"}>
+            {formatAmount(profitLoss)} (
+            {profitPercentage >= 0 ? "+" : ""}
+            {profitPercentage.toFixed(2)}%)
+          </h5>
+          <p>P&L</p>
+        </div>
+
+      </div>
+
+      {/* Chart visualization */}
+
+      {allHoldings.length > 0 && (
+        <VerticalGraph data={data} />
+      )}
+
+    </>
+  );
+};
+
+export default Holdings;

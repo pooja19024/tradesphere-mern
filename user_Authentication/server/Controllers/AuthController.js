@@ -1,57 +1,90 @@
 const User = require("../Models/UserModel");
 const bcrypt = require("bcryptjs");
 
-//  import token function
+// Import JWT token function
 const { createSecretToken } = require("../util/SecretToken");
 
-// Signup
+// Check whether application is running in production
+const isProduction = process.env.NODE_ENV === "production";
+
+
+// ==================== SIGNUP ====================
+
 module.exports.Signup = async (req, res) => {
   try {
-    let { email, password, username } = req.body;
+    let { email, password, username } = req.body || {};
+
+    // Validate user input
+    if (
+      typeof email !== "string" ||
+      typeof password !== "string" ||
+      typeof username !== "string" ||
+      !email.trim() ||
+      !password.trim() ||
+      !username.trim()
+    ) {
+      return res.status(400).json({
+        message: "All fields are required",
+      });
+    }
 
     // Normalize and clean user input
     email = email.trim().toLowerCase();
     password = password.trim();
+    username = username.trim();
 
-
-    // Check if user already exists in database
+    // Check if user already exists
     const existingUser = await User.findOne({ email });
 
     if (existingUser) {
-      return res.status(400).json({ message: "User already exists" });
+      return res.status(400).json({
+        message: "User already exists",
+      });
     }
 
     // Hash password before saving
     const hashedPassword = await bcrypt.hash(password, 10);
 
     // Create new user in database
-    const user = await User.create({
+    await User.create({
       email,
       username,
       password: hashedPassword,
     });
 
-    // Send success response (never send password back)
+    // Send success response
     return res.status(201).json({
       message: "Signup successful",
       success: true,
     });
 
   } catch (error) {
-    console.log(error);
+    console.error("Signup Error:", error);
 
-    // Handle server error
-    res.status(500).json({
-      message: "Server error"
+    return res.status(500).json({
+      message: "Server error",
     });
   }
 };
 
 
-// LOGIN 
+// ==================== LOGIN ====================
+
 module.exports.Login = async (req, res) => {
   try {
-    let { email, password } = req.body;
+    let { email, password } = req.body || {};
+
+    // Validate user input
+    if (
+      typeof email !== "string" ||
+      typeof password !== "string" ||
+      !email.trim() ||
+      !password.trim()
+    ) {
+      return res.status(400).json({
+        message: "Email and password are required",
+      });
+    }
 
     // Normalize input
     email = email.trim().toLowerCase();
@@ -61,35 +94,39 @@ module.exports.Login = async (req, res) => {
     const user = await User.findOne({ email });
 
     if (!user) {
-      // Avoid telling whether email or password is wrong (security)
       return res.status(400).json({
-        message: "Invalid email or password"
+        message: "Invalid email or password",
       });
     }
 
     // Compare entered password with hashed password
-    const isMatch = await bcrypt.compare(password, user.password);
+    const isMatch = await bcrypt.compare(
+      password,
+      user.password
+    );
 
     if (!isMatch) {
       return res.status(400).json({
-        message: "Invalid email or password"
+        message: "Invalid email or password",
       });
     }
 
-    // Generate token AFTER password verification
+    // Generate JWT token after password verification
     const token = createSecretToken(user._id);
+
     // Store JWT in HttpOnly cookie
     res.cookie("token", token, {
       httpOnly: true,
-      secure: false,
+      secure: isProduction,
       sameSite: "lax",
+      path: "/",
       maxAge: 3 * 24 * 60 * 60 * 1000,
     });
 
-    // Send response with token and user data
+    // Send success response
     return res.status(200).json({
       message: "Login successful",
-      token,
+      success: true,
       user: {
         username: user.username,
         email: user.email,
@@ -97,24 +134,28 @@ module.exports.Login = async (req, res) => {
     });
 
   } catch (error) {
-    console.log("Login Error:", error);
+    console.error("Login Error:", error);
 
-    res.status(500).json({
+    return res.status(500).json({
       message: "Server error",
     });
   }
 };
 
-// LOGOUT
+
+// ==================== LOGOUT ====================
+
 module.exports.Logout = (req, res) => {
 
   // Clear JWT authentication cookie
   res.clearCookie("token", {
     httpOnly: true,
-    secure: false,
+    secure: isProduction,
     sameSite: "lax",
+    path: "/",
   });
 
+  // Send logout success response
   return res.status(200).json({
     message: "Logout successful",
     success: true,

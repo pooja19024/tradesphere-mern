@@ -1,61 +1,142 @@
 import React, { useState, useEffect } from "react";
-
 import axios from "axios";
 
-//import { positions } from "../data/data";
-
-
 const Positions = () => {
-   const [allPositions, setAllPositions] = useState([]);
 
-    useEffect(() => {
-     axios.get("http://localhost:3002/allPositions")
-       .then((res) => {
-         console.log(res.data);
-         setAllPositions(res.data);
-     })
-       .catch((err) => console.log(err));
-   }, []);
+  // State management
+  const [allPositions, setAllPositions] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
+  // Fetch user-specific positions
+  useEffect(() => {
+
+    const fetchPositions = async () => {
+      try {
+
+        const response = await axios.get(
+          "/allPositions",
+          { withCredentials: true }
+        );
+
+        setAllPositions(response.data);
+
+      } catch (err) {
+
+        setError(
+          err.response?.data?.message ||
+          "Unable to fetch positions"
+        );
+
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchPositions();
+
+  }, []);
+
+  // Format amount
+  const formatAmount = (amount) =>
+    amount.toLocaleString("en-IN", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+
+  // Loading state
+  if (loading) {
+    return <p>Loading positions...</p>;
+  }
+
+  // Error state
+  if (error) {
+    return <p className="loss">{error}</p>;
+  }
 
   return (
     <>
-      <h3 className="title">Positions ({allPositions.length})</h3>
+
+      <h3 className="title">
+        Positions ({allPositions.length})
+      </h3>
 
       <div className="order-table">
+
         <table>
-          <tr>
-            <th>Product</th>
-            <th>Instrument</th>
-            <th>Qty.</th>
-            <th>Avg.</th>
-            <th>LTP</th>
-            <th>P&L</th>
-            <th>Chg.</th>
-          </tr>
 
-          {allPositions.map((stock, index) => {
-            const curValue = stock.price * stock.qty;
-            const isProfit = curValue - stock.avg * stock.qty >= 0.0;
-            const profClass = isProfit ? "profit" : "loss";
-            const dayClass = stock.isLoss ? "loss" : "profit";
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Instrument</th>
+              <th>Qty.</th>
+              <th>Avg.</th>
+              <th>LTP</th>
+              <th>P&L</th>
+              <th>Chg.</th>
+            </tr>
+          </thead>
 
-            return (
-              <tr key={index}>
-                <td>{stock.product}</td>
-                <td>{stock.name}</td>
-                <td>{stock.qty}</td>
-                <td>{stock.avg.toFixed(2)}</td>
-                <td>{stock.price.toFixed(2)}</td>
-                <td className={profClass}>
-                  {(curValue - stock.avg * stock.qty).toFixed(2)}
+          <tbody>
+
+            {/* Empty positions */}
+            {allPositions.length === 0 && (
+              <tr>
+                <td colSpan={7}>
+                  No positions available
                 </td>
-                <td className={dayClass}>{stock.day}</td>
               </tr>
-            );
-          })}
+            )}
+
+            {/* Display positions */}
+            {allPositions.map((stock) => {
+
+              const curValue = stock.price * stock.qty;
+
+              const profitLoss =
+                curValue - stock.avg * stock.qty;
+
+              const profClass =
+                profitLoss >= 0 ? "profit" : "loss";
+
+              const dayClass =
+                parseFloat(stock.day) < 0
+                  ? "loss"
+                  : "profit";
+
+              return (
+
+                <tr key={stock._id}>
+
+                  <td>{stock.product}</td>
+
+                  <td>{stock.name}</td>
+
+                  <td>{stock.qty}</td>
+
+                  <td>{formatAmount(stock.avg)}</td>
+
+                  <td>{formatAmount(stock.price)}</td>
+
+                  <td className={profClass}>
+                    {formatAmount(profitLoss)}
+                  </td>
+
+                  <td className={dayClass}>
+                    {stock.day}
+                  </td>
+
+                </tr>
+
+              );
+            })}
+
+          </tbody>
+
         </table>
+
       </div>
+
     </>
   );
 };

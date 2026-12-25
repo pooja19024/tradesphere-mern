@@ -1,35 +1,46 @@
 import React, { useState, useEffect } from "react";
+import axios from "axios";
 
 const Profile = () => {
 
-  // Store authenticated user details
+  // State management
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Fetch user details from backend
+  // Fetch authenticated user details
   useEffect(() => {
 
     const fetchProfile = async () => {
       try {
-        const response = await fetch(
-          "http://localhost:4000/api/auth/profile",
-          {
-            credentials: "include",
-          }
+
+        const response = await axios.get(
+          "/api/auth/profile",
+          { withCredentials: true }
         );
 
-        const data = await response.json();
-
-        if (response.ok && data.success) {
-          setUser(data.user);
+        if (response.data.success && response.data.user) {
+          setUser(response.data.user);
         } else {
           setError("Unable to fetch profile");
         }
 
-      } catch (error) {
-        console.error("Profile Error:", error);
-        setError("Something went wrong");
+      } catch (err) {
+
+        if (err.response?.status === 401) {
+
+          window.location.replace(
+            "http://localhost:3000/login"
+          );
+
+        } else {
+
+          setError(
+            err.response?.data?.message ||
+            "Unable to fetch profile"
+          );
+
+        }
 
       } finally {
         setLoading(false);
@@ -47,10 +58,10 @@ const Profile = () => {
 
   // Error state
   if (error || !user) {
-    return <p>{error || "User not found"}</p>;
+    return <p className="loss">{error || "User not found"}</p>;
   }
 
-  // Extract authenticated user details
+  // Extract user details
   const { username, email, createdAt } = user;
 
   // Format username
@@ -59,15 +70,19 @@ const Profile = () => {
     : "User";
 
   return (
+
     <div className="profile-page">
+
       <div className="profile-card">
 
         {/* Avatar */}
         <div className="profile-avatar">
-          {username ? username.charAt(0).toUpperCase() : "U"}
+          {username
+            ? username.charAt(0).toUpperCase()
+            : "U"}
         </div>
 
-        {/* Name */}
+        {/* Username */}
         <h2>{formattedName}</h2>
 
         {/* Email */}
@@ -75,11 +90,12 @@ const Profile = () => {
           {email || "Email not available"}
         </p>
 
-        {/* Info Section */}
+        {/* Account Information */}
         <div className="profile-info">
+
           <div>
             <p className="label">Account Type</p>
-            <p>Investor</p>
+            <p>Demo Investor</p>
           </div>
 
           <div>
@@ -90,9 +106,11 @@ const Profile = () => {
                 : "N/A"}
             </p>
           </div>
+
         </div>
 
       </div>
+
     </div>
   );
 };

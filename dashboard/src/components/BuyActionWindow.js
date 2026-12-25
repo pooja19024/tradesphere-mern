@@ -1,82 +1,181 @@
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import React, { useState, useContext } from "react";
 import axios from "axios";
 
 import GeneralContext from "./GeneralContext";
-
 import "./BuyActionWindow.css";
 
 const BuyActionWindow = ({ uid }) => {
-  // State to store quantity and price entered by user
-  const [stockQuantity, setStockQuantity] = useState(1);
-  const [stockPrice, setStockPrice] = useState(0.0);
 
-  // Function to handle Buy button click
-  const handleBuyClick = () => {
-    // Sending order data to backend API
-    axios.post("http://localhost:3002/newOrder", {
-      name: uid,
-      qty: stockQuantity,
-      price: stockPrice,
-      mode: "BUY",
-    });
-   
-    // Closing the buy window using context
-    GeneralContext.closeBuyWindow();
+  const generalContext = useContext(GeneralContext);
+
+  // State management
+  const [stockQuantity, setStockQuantity] = useState(1);
+  const [stockPrice, setStockPrice] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  // Calculate estimated order value
+  const orderValue =
+    Number(stockQuantity) * Number(stockPrice);
+
+  // Handle Buy button
+  const handleBuyClick = async () => {
+
+    if (loading) return;
+
+    setError("");
+
+    const qty = Number(stockQuantity);
+    const price = Number(stockPrice);
+
+    // Validate order details
+    if (
+      !Number.isSafeInteger(qty) ||
+      qty <= 0 ||
+      !Number.isFinite(price) ||
+      price <= 0
+    ) {
+      setError("Please enter valid quantity and price");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+
+      // Send authenticated order request
+      await axios.post(
+        "/newOrder",
+        {
+          name: uid,
+          qty,
+          price,
+          mode: "BUY",
+        },
+        {
+          withCredentials: true,
+        }
+      );
+
+      // Notify Orders page about the new order
+      generalContext.refreshOrders();
+
+      // Close window after successful order
+      generalContext.closeBuyWindow();
+
+    } catch (err) {
+
+      setError(
+        err.response?.data?.message ||
+        "Unable to place order"
+      );
+
+    } finally {
+      setLoading(false);
+    }
   };
 
-  // Function to cancel the order window
+  // Handle Cancel button
   const handleCancelClick = () => {
-    GeneralContext.closeBuyWindow();
+    generalContext.closeBuyWindow();
   };
 
   return (
-    <div className="container" id="buy-window" draggable="true">
+
+    <div
+      className="container"
+      id="buy-window"
+      draggable="true"
+    >
+
       <div className="regular-order">
+
         <div className="inputs">
 
           {/* Quantity Input */}
           <fieldset>
             <legend>Qty.</legend>
+
             <input
               type="number"
               name="qty"
               id="qty"
-              onChange={(e) => setStockQuantity(e.target.value)}
+              min="1"
+              step="1"
               value={stockQuantity}
+              disabled={loading}
+              onChange={(e) =>
+                setStockQuantity(e.target.value)
+              }
             />
+
           </fieldset>
 
           {/* Price Input */}
           <fieldset>
             <legend>Price</legend>
+
             <input
               type="number"
               name="price"
               id="price"
+              min="0.05"
               step="0.05"
-              onChange={(e) => setStockPrice(e.target.value)}
               value={stockPrice}
+              disabled={loading}
+              onChange={(e) =>
+                setStockPrice(e.target.value)
+              }
             />
+
           </fieldset>
+
         </div>
+
       </div>
 
-       {/* Action Buttons */}
+      {/* Error message */}
+      {error && (
+        <p className="loss">{error}</p>
+      )}
+
+      {/* Action Buttons */}
       <div className="buttons">
-        <span>Margin required ₹140.65</span>
+
+        <span>
+          Order value ₹
+          {orderValue.toLocaleString("en-IN", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          })}
+        </span>
+
         <div>
-          <Link className="btn btn-blue" onClick={handleBuyClick}>
-            Buy
-          </Link>
-          <Link to="" className="btn btn-grey" onClick={handleCancelClick}>
+
+          <button
+            type="button"
+            className="btn btn-blue"
+            onClick={handleBuyClick}
+            disabled={loading}
+          >
+            {loading ? "Placing order..." : "Buy"}
+          </button>
+
+          <button
+            type="button"
+            className="btn btn-grey"
+            onClick={handleCancelClick}
+            disabled={loading}
+          >
             Cancel
-          </Link>
+          </button>
+
         </div>
+
       </div>
+
     </div>
   );
 };
 
 export default BuyActionWindow;
-
