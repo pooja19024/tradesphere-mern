@@ -29,7 +29,7 @@ const Menu = () => {
       } catch (error) {
         if (error.response?.status === 401) {
           window.location.replace(
-            process.env.NODE_ENV === "production"
+            import.meta.env.PROD
               ? "/login"
               : "http://localhost:3000/login"
           );
@@ -75,7 +75,7 @@ const Menu = () => {
       localStorage.removeItem("email");
 
       window.location.replace(
-        process.env.NODE_ENV === "production"
+        import.meta.env.PROD
           ? "/login"
           : "http://localhost:3000/login"
       );
@@ -110,7 +110,7 @@ const Menu = () => {
         }}
       >
         <img
-          src={`${process.env.PUBLIC_URL}/TradeSphereLogo.png`}
+          src={`${import.meta.env.BASE_URL}TradeSphereLogo.png`}
           alt="TradeSphere Logo"
           style={{
             width: "175px",

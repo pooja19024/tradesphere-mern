@@ -1,8 +1,8 @@
 {
   "rewrites": [
     {
-      "source": "/dashboard/static/:path*",
-      "destination": "/static/:path*"
+      "source": "/dashboard/assets/:path*",
+      "destination": "/assets/:path*"
     },
     {
       "source": "/dashboard/TradeSphereLogo.png",

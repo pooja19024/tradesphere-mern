@@ -43,7 +43,7 @@ const Login = () => {
       // Redirect to Dashboard
       setTimeout(() => {
         window.location.href =
-          process.env.NODE_ENV === "production"
+          import.meta.env.PROD
             ? "/dashboard"
             : "http://localhost:3001/";
       }, 1000);

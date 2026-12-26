@@ -33,7 +33,7 @@ const ProtectedRoute = ({ children }) => {
         if (err.response?.status === 401) {
 
           window.location.replace(
-            process.env.NODE_ENV === "production"
+            import.meta.env.PROD
               ? "/login"
               : "http://localhost:3000/login"
           );
