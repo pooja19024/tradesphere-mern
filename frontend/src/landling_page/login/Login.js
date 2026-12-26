@@ -41,11 +41,10 @@ const Login = () => {
       setIsError(false);
 
       // Redirect to Dashboard
-      // Redirect to Dashboard
       setTimeout(() => {
         window.location.href =
           process.env.NODE_ENV === "production"
-            ? "/dashboard/"
+            ? "/dashboard"
             : "http://localhost:3001/";
       }, 1000);
 
