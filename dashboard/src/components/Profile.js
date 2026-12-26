@@ -30,7 +30,10 @@ const Profile = () => {
         if (err.response?.status === 401) {
 
           window.location.replace(
-            "http://localhost:3000/login"
+            process.env.NODE_ENV === "production"
+              ? "/login"
+              : "http://localhost:3000/login"
+
           );
 
         } else {

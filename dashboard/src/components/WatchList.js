@@ -1,6 +1,4 @@
 import React, { useState, useContext } from "react";
-import axios from "axios";
-
 import GeneralContext from "./GeneralContext";
 
 // Material UI components for UI enhancement

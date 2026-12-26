@@ -12,7 +12,7 @@ const Summary = () => {
     const fetchUser = async () => {
       try {
         const res = await axios.get(
-          "http://localhost:4000/api/auth/profile",
+          "/api/auth/profile",
           { withCredentials: true }
         );
 

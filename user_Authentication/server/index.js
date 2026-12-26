@@ -30,9 +30,9 @@ const allowedOrigins = [
 
   ...(process.env.NODE_ENV !== "production"
     ? [
-        "http://localhost:3000",
-        "http://localhost:3001",
-      ]
+      "http://localhost:3000",
+      "http://localhost:3001",
+    ]
     : []),
 
   ...(process.env.CLIENT_ORIGINS || "")
@@ -66,6 +66,9 @@ app.use((req, res, next) => {
   if (!safeMethods.includes(req.method)) {
 
     const origin = req.headers.origin;
+    
+    console.log("Request Origin:", origin);
+    console.log("Allowed Origins:", allowedOrigins);
 
     if (!allowedOrigins.includes(origin)) {
 

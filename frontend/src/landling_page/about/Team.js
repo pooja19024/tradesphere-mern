@@ -4,46 +4,62 @@ function Team() {
   return (
     <div className="container">
 
-      {/* Section Title */}
       <div className="row p-3 mt-5 border-top">
-        <h1 className="text-center ">People</h1>
+        <h1 className="text-center">Meet the Developer</h1>
       </div>
 
-
-      {/* Team Content */}
       <div
         className="row p-3 text-muted"
         style={{ lineHeight: "1.8", fontSize: "1.2em" }}
       >
 
-        {/* Profile Image + Info */}
-        <div className="col-6 p-3 text-center">
-          <img
-            src="media/Anaphoto.png"
-            style={{ borderRadius: "100%", width: "50%" }}
-          />
-          <h4 className="mt-5">Anna Smith</h4>
-          <h6>Founder, CEO</h6>
+        <div className="col-md-6 p-3 text-center">
+          <div
+            className="d-flex align-items-center justify-content-center mx-auto"
+            style={{
+              width: "180px",
+              height: "180px",
+              borderRadius: "50%",
+              backgroundColor: "#fff0e5",
+              color: "#f97316",
+              fontSize: "60px",
+              fontWeight: "600",
+            }}
+          >
+            PK
+          </div>
+
+          <h4 className="mt-4">Pooja Kumari</h4>
+          <h6>MERN Stack Developer</h6>
         </div>
 
-        {/* Description */}
-        <div className="col-6 p-3">
+        <div className="col-md-6 p-3">
           <p>
-            Anna bootstrapped and founded TradeSphere in 2010 to overcome the
-            hurdles he faced during his decade long stint as a trader. Today,
-            TradeSphere has changed the landscape of the Indian broking
-            industry.
+            I am an MCA graduate with a strong interest in
+            full-stack web development and building
+            user-friendly web applications.
           </p>
+
           <p>
-            She is a member of the SEBI Secondary Market Advisory Committee
-            (SMAC) and the Market Data Advisory Committee (MDAC).
+            I developed TradeSphere as a portfolio project
+            inspired by Zerodha to strengthen my practical
+            knowledge of frontend and backend development.
           </p>
-          <p>Playing basketball is his zen.</p>
+
           <p>
-            Connect on <a href="#">Homepage</a> / <a href="#">TradingQnA</a> /{" "}
-            <a href="#">Twitter</a>
+            The project is built using React.js, Node.js,
+            Express.js, and MongoDB, with features such as
+            user authentication, protected routes, a trading
+            dashboard, and simulated order placement.
+          </p>
+
+          <p>
+            Through this project, I aim to demonstrate my
+            technical skills, problem-solving abilities,
+            and passion for continuous learning.
           </p>
         </div>
+
       </div>
     </div>
   );

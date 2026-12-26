@@ -1,0 +1,36 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/auth/:path*",
+      "destination": "https://tradesphere-auth.onrender.com/api/auth/:path*"
+    },
+    {
+      "source": "/allHoldings",
+      "destination": "https://tradesphere-backend-jncm.onrender.com/allHoldings"
+    },
+    {
+      "source": "/allPositions",
+      "destination": "https://tradesphere-backend-jncm.onrender.com/allPositions"
+    },
+    {
+      "source": "/allOrders",
+      "destination": "https://tradesphere-backend-jncm.onrender.com/allOrders"
+    },
+    {
+      "source": "/newOrder",
+      "destination": "https://tradesphere-backend-jncm.onrender.com/newOrder"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "https://tradesphere-dashboard-eta.vercel.app/dashboard"
+    },
+    {
+      "source": "/dashboard/:path*",
+      "destination": "https://tradesphere-dashboard-eta.vercel.app/dashboard/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

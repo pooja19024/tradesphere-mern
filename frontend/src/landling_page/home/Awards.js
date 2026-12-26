@@ -1,58 +1,68 @@
-import React from 'react';
+import React from "react";
 
-// Awards Section (Achievements & Services)
 function Awards() {
-  return ( 
+  return (
     <div className="container mt-5">
       <div className="row">
 
         {/* Left Side Image */}
-        <div className="col-6 p-5">
-          <img src="media/largestBroker.svg"/>
+        <div className="col-md-6 p-5">
+          <img
+            src="media/largestBroker.svg"
+            alt="Trading and investment illustration"
+            style={{ width: "100%" }}
+          />
         </div>
 
         {/* Right Side Content */}
-        <div className="col-6 p-5 mt-5">
-          <h1>Largest stock broker in India</h1>
+        <div className="col-md-6 p-5 mt-5">
+          <h1>Explore Trading with TradeSphere</h1>
 
-          <p className="mb-5">
-             2+ million TradeSphere clients contribute to over 15% of all retail order volumes in India daily by trading and investing in:
+          <p className="mb-5 text-muted">
+            TradeSphere is a MERN Stack project designed to
+            demonstrate a modern trading platform through
+            a simulated and user-friendly experience.
           </p>
 
           <div className="row">
             <div className="col-6">
-          <ul>
-            
-            <li>
-               <p>Future and Options</p>
-            </li>
-            <li>
-               <p>Commodity derivatives</p>
-            </li>
-            <li>
-               <p>Currency derivativess</p>
-            </li>
-          </ul>
+              <ul>
+                <li>
+                  <p>User authentication</p>
+                </li>
+                <li>
+                  <p>Interactive dashboard</p>
+                </li>
+                <li>
+                  <p>Stock watchlist</p>
+                </li>
+              </ul>
+            </div>
+
+            <div className="col-6">
+              <ul>
+                <li>
+                  <p>Simulated order placement</p>
+                </li>
+                <li>
+                  <p>Holdings and positions</p>
+                </li>
+                <li>
+                  <p>Personalized user profile</p>
+                </li>
+              </ul>
+            </div>
           </div>
-          <div className="col-6">
-            <ul>
-             <li>
-               <p>Stocks & IPOs</p>
-             </li>
-             <li>
-               <p>Direct mutual funds</p>
-             </li>
-             <li>
-               <p>Bonds and Govt. Securities</p>
-             </li>
-            </ul>
-          </div>
-        </div>
-        <img src="media/pressLogos.png" style={{width:"90%"}} />
+
+          <p className="text-muted mt-3">
+            Built with React.js, Node.js, Express.js,
+            and MongoDB.
+          </p>
+
         </div>
       </div>
     </div>
-   );
+  );
 }
 
 export default Awards;

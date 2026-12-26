@@ -31,7 +31,7 @@ const Login = () => {
 
       // Login API Call with HttpOnly Cookie
       await axios.post(
-        "http://localhost:4000/api/auth/login",
+        "/api/auth/login",
         formData,
         { withCredentials: true }
       );
@@ -41,8 +41,12 @@ const Login = () => {
       setIsError(false);
 
       // Redirect to Dashboard
+      // Redirect to Dashboard
       setTimeout(() => {
-        window.location.href = "http://localhost:3001/";
+        window.location.href =
+          process.env.NODE_ENV === "production"
+            ? "/dashboard/"
+            : "http://localhost:3001/";
       }, 1000);
 
     } catch (err) {

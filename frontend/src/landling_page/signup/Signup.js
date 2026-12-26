@@ -3,25 +3,23 @@ import "./Signup.css";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
-//  Signup Component (User Registration)
+// Signup Component
 const Signup = () => {
-
-  //  Navigation Hook
   const navigate = useNavigate();
 
-  //  Form State (Controlled Inputs)
+  // Form State
   const [formData, setFormData] = useState({
     username: "",
     email: "",
     password: "",
   });
 
-  //  UI State (Message, Error, Loading)
+  // UI State
   const [message, setMessage] = useState("");
   const [isError, setIsError] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  //  Handle Input Change
+  // Handle Input Change
   const handleChange = (e) => {
     setFormData((prev) => ({
       ...prev,
@@ -29,64 +27,55 @@ const Signup = () => {
     }));
   };
 
-  //  Handle Form Submit (Signup API Call)
+  // Handle Form Submit
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (loading) return;
+
     setLoading(true);
 
     try {
-      //  API Request
-      const res = await axios.post(
-        "http://localhost:4000/api/auth/signup",
+      // Signup API Request
+      await axios.post(
+        "/api/auth/signup",
         formData,
         { withCredentials: true }
       );
 
-      console.log(res.data);
-
-      //  Store user info in localStorage
-      localStorage.setItem("username", formData.username);
-      localStorage.setItem("email", formData.email);
-
-      //  Success Message
-      setMessage("Signup Successful");
+      // Success Message
+      setMessage("Signup successful! Please login.");
       setIsError(false);
 
-      //  Redirect to dashboard
+      // Redirect to Login
       setTimeout(() => {
-  const url = `http://localhost:3001/?username=${encodeURIComponent(formData.username)}&email=${encodeURIComponent(formData.email)}`;
-
-  console.log("Redirecting to:", url);
-
-  window.location.replace(url);
-}, 1500);
+        navigate("/login", { replace: true });
+      }, 1500);
 
     } catch (err) {
+      // Error Handling
+      setMessage(
+        err.response?.data?.message || "Signup failed"
+      );
 
-      //  Error Handling
-      setMessage(err.response?.data?.message || "Signup failed");
       setIsError(true);
-
-    } finally {
-      //  Stop Loading
       setLoading(false);
     }
   };
 
   return (
     <div className="signup-container">
-
-      {/*  Signup Box */}
       <div className="signup-box">
 
-        {/*  Heading */}
         <h2>Create your account</h2>
-        <p className="sub-text">Start investing the smart way</p>
 
-        {/*  Signup Form */}
+        <p className="sub-text">
+          Start investing the smart way
+        </p>
+
         <form onSubmit={handleSubmit}>
 
-          {/*  Username Input */}
+          {/* Username Input */}
           <input
             type="text"
             name="username"
@@ -95,7 +84,7 @@ const Signup = () => {
             required
           />
 
-          {/*  Email Input */}
+          {/* Email Input */}
           <input
             type="email"
             name="email"
@@ -104,7 +93,7 @@ const Signup = () => {
             required
           />
 
-          {/*  Password Input */}
+          {/* Password Input */}
           <input
             type="password"
             name="password"
@@ -113,21 +102,21 @@ const Signup = () => {
             required
           />
 
-          {/*  Message Display */}
+          {/* Message Display */}
           {message && (
             <p className={isError ? "error-msg" : "success-msg"}>
               {message}
             </p>
           )}
 
-          {/*  Submit Button */}
+          {/* Submit Button */}
           <button type="submit" disabled={loading}>
             {loading ? "Signing up..." : "Sign Up"}
           </button>
 
         </form>
 
-        {/*  Redirect to Login */}
+        {/* Redirect to Login */}
         <p className="login-text">
           Already have an account?{" "}
           <span

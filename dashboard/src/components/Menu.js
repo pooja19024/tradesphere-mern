@@ -34,7 +34,9 @@ const Menu = () => {
         if (error.response?.status === 401) {
 
           window.location.replace(
-            "http://localhost:3000/login"
+            process.env.NODE_ENV === "production"
+              ? "/login"
+              : "http://localhost:3000/login"
           );
 
         } else {
@@ -87,7 +89,9 @@ const Menu = () => {
 
       // Redirect to login page
       window.location.replace(
-        "http://localhost:3000/login"
+        process.env.NODE_ENV === "production"
+          ? "/login"
+          : "http://localhost:3000/login"
       );
 
     } catch (error) {
@@ -114,7 +118,7 @@ const Menu = () => {
 
       {/* Logo Section */}
       <img
-        src="/kite_logo.png"
+        src={`${process.env.PUBLIC_URL}/kite_logo.png`}
         style={{ width: "50px" }}
         alt="TradeSphere logo"
       />
