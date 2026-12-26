@@ -3,7 +3,6 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 
 const Menu = () => {
-
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -18,10 +17,8 @@ const Menu = () => {
 
   // Fetch authenticated user
   useEffect(() => {
-
     const fetchUser = async () => {
       try {
-
         const response = await axios.get(
           "/api/auth/profile",
           { withCredentials: true }
@@ -30,28 +27,21 @@ const Menu = () => {
         setUsername(response.data.user?.username || "");
 
       } catch (error) {
-
         if (error.response?.status === 401) {
-
           window.location.replace(
             process.env.NODE_ENV === "production"
               ? "/login"
               : "http://localhost:3000/login"
           );
-
         } else {
-
           setError("Unable to fetch profile");
-
         }
-
       } finally {
         setLoading(false);
       }
     };
 
     fetchUser();
-
   }, []);
 
   // Format username
@@ -68,26 +58,22 @@ const Menu = () => {
 
   // Logout functionality
   const handleLogout = async () => {
-
     if (loggingOut) return;
 
     setLoggingOut(true);
     setError("");
 
     try {
-
       await axios.post(
         "/api/auth/logout",
         {},
         { withCredentials: true }
       );
 
-      // Remove old authentication data
       localStorage.removeItem("token");
       localStorage.removeItem("username");
       localStorage.removeItem("email");
 
-      // Redirect to login page
       window.location.replace(
         process.env.NODE_ENV === "production"
           ? "/login"
@@ -95,9 +81,7 @@ const Menu = () => {
       );
 
     } catch (error) {
-
       setError("Logout failed. Please try again.");
-
     } finally {
       setLoggingOut(false);
     }
@@ -113,26 +97,35 @@ const Menu = () => {
   ];
 
   return (
-
     <div className="menu-container">
 
-      {/* Logo Section */}
-      <img
-        src={`${process.env.PUBLIC_URL}/kite_logo.png`}
-        style={{ width: "50px" }}
-        alt="TradeSphere logo"
-      />
+      {/* Original TradeSphere Logo */}
+      <Link
+        to="/"
+        style={{
+          display: "flex",
+          alignItems: "center",
+          textDecoration: "none",
+          flexShrink: 0,
+        }}
+      >
+        <img
+          src={`${process.env.PUBLIC_URL}/TradeSphereLogo.png`}
+          alt="TradeSphere Logo"
+          style={{
+            width: "175px",
+            height: "auto",
+            objectFit: "contain",
+          }}
+        />
+      </Link>
 
+      {/* Navigation Section */}
       <div className="menus">
-
         <ul>
-
           {menuItems.map((item) => (
-
             <li key={item.path}>
-
               <Link to={item.path}>
-
                 <p
                   className={
                     location.pathname === item.path
@@ -142,13 +135,9 @@ const Menu = () => {
                 >
                   {item.name}
                 </p>
-
               </Link>
-
             </li>
-
           ))}
-
         </ul>
 
         <hr />
@@ -162,7 +151,6 @@ const Menu = () => {
             cursor: "pointer",
           }}
         >
-
           {/* User Avatar */}
           <div className="avatar">
             {username
@@ -177,12 +165,10 @@ const Menu = () => {
 
           {/* Profile Dropdown */}
           {isProfileDropdownOpen && (
-
             <div
               className="profile-dropdown"
               onClick={(e) => e.stopPropagation()}
             >
-
               <p
                 onClick={() => {
                   navigate("/profile");
@@ -201,20 +187,15 @@ const Menu = () => {
                   ? "Logging out..."
                   : "Logout"}
               </button>
-
             </div>
-
           )}
-
         </div>
 
         {/* Error Message */}
         {error && (
           <p className="loss">{error}</p>
         )}
-
       </div>
-
     </div>
   );
 };

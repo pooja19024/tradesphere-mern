@@ -5,6 +5,14 @@
       "destination": "/static/:path*"
     },
     {
+      "source": "/dashboard/TradeSphereLogo.png",
+      "destination": "/TradeSphereLogo.png"
+    },
+    {
+      "source": "/dashboard/favicon.png",
+      "destination": "/favicon.png"
+    },
+    {
       "source": "/dashboard/kite_logo.png",
       "destination": "/kite_logo.png"
     },
