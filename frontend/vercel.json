@@ -22,11 +22,11 @@
     },
     {
       "source": "/dashboard",
-      "destination": "https://tradesphere-dashboard-git-migrate-to-vite-pooja19024s-projects.vercel.app/dashboard"
+      "destination": "https://tradesphere-dashboard-eta.vercel.app/dashboard"
     },
     {
       "source": "/dashboard/:path*",
-      "destination": "https://tradesphere-dashboard-git-migrate-to-vite-pooja19024s-projects.vercel.app/dashboard/:path*"
+      "destination": "https://tradesphere-dashboard-eta.vercel.app/dashboard/:path*"
     },
     {
       "source": "/(.*)",
